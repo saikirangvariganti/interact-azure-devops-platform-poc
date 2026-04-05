@@ -1,0 +1,32 @@
+{
+  "backend": {
+    "type": "azurerm",
+    "config": {
+      "resource_group_name": "rg-terraform-state",
+      "storage_account_name": "stterraformstate",
+      "container_name": "tfstate",
+      "key": "platform.terraform.tfstate",
+      "use_oidc": true,
+      "subscription_id": "",
+      "tenant_id": ""
+    }
+  },
+  "workspaces": {
+    "dev": {
+      "key_prefix": "dev/",
+      "variables_file": "env/dev.tfvars"
+    },
+    "staging": {
+      "key_prefix": "staging/",
+      "variables_file": "env/staging.tfvars"
+    },
+    "prod": {
+      "key_prefix": "prod/",
+      "variables_file": "env/prod.tfvars"
+    }
+  },
+  "state_locking": {
+    "enabled": true,
+    "timeout": "5m"
+  }
+}

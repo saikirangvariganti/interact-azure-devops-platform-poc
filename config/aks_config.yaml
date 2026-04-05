@@ -1,0 +1,72 @@
+cluster:
+  name: aks-platform-healthtech
+  resource_group: rg-aks-platform
+  location: uksouth
+  kubernetes_version: "1.29"
+  dns_prefix: healthtech-platform
+
+node_pools:
+  system:
+    name: systempool
+    vm_size: Standard_D4s_v3
+    min_count: 2
+    max_count: 5
+    os_disk_size_gb: 128
+    mode: System
+  workload:
+    name: workloadpool
+    vm_size: Standard_D8s_v3
+    min_count: 3
+    max_count: 10
+    os_disk_size_gb: 256
+    mode: User
+    labels:
+      workload-type: application
+
+networking:
+  network_plugin: azure
+  network_policy: calico
+  service_cidr: "10.0.0.0/16"
+  dns_service_ip: "10.0.0.10"
+  pod_cidr: "10.244.0.0/16"
+  load_balancer_sku: standard
+
+security:
+  enable_rbac: true
+  enable_azure_policy: true
+  enable_defender: true
+  enable_workload_identity: true
+  enable_oidc_issuer: true
+
+namespaces:
+  - name: healthtech-app
+    resource_quota:
+      cpu: "8"
+      memory: "16Gi"
+    network_policy: restricted
+  - name: monitoring
+    resource_quota:
+      cpu: "4"
+      memory: "8Gi"
+    network_policy: allow-prometheus
+  - name: ingress
+    resource_quota:
+      cpu: "2"
+      memory: "4Gi"
+    network_policy: allow-external
+
+observability:
+  prometheus:
+    enabled: true
+    retention: 30d
+    scrape_interval: 15s
+  grafana:
+    enabled: true
+    dashboards:
+      - cluster-overview
+      - node-metrics
+      - pod-metrics
+      - slo-dashboard
+  azure_monitor:
+    enabled: true
+    log_analytics_workspace: law-platform-healthtech
